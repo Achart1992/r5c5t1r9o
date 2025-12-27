@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Alcachofas con salsa de jamón — Receta</title>
+  <style>
+    :root{--bg:#0b0b0d;--panel:#121216;--line:#262631;--text:#f4f4f6;--muted:#b8b8c0;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--radius:16px}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);background:radial-gradient(900px 520px at 20% 0%, #171721 0%, rgba(23,23,33,0) 60%),radial-gradient(900px 520px at 80% 20%, rgba(22,22,30,.9) 0%, rgba(22,22,30,0) 65%),var(--bg)}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    header{border:1px solid var(--line);background:linear-gradient(180deg,#14141a,#0f0f13);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+    h1{margin:0;font-size:clamp(20px,2.2vw,30px);font-weight:800;letter-spacing:.2px}
+    .sub{margin-top:6px;color:var(--muted);font-size:13px}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
+    .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);padding:10px 12px;border-radius:14px;cursor:pointer;font-weight:750;font-size:13px}
+    .btn:hover{background:rgba(255,255,255,.1)}
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:14px;margin-top:14px}
+    .card{border:1px solid var(--line);background:linear-gradient(180deg,#121216,#0f0f13);border-radius:var(--radius);padding:12px;box-shadow:0 10px 34px rgba(0,0,0,.25);min-width:0}
+    h2{margin:0 0 10px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:rgba(233,233,238,.95)}
+    .muted{color:var(--muted);font-size:12px}
+    input[type="search"]{width:100%;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--text);padding:11px 12px;border-radius:14px;outline:none;font-size:13px}
+    ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+    .row{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px}
+    .row input{margin-top:3px}
+    .row label{cursor:pointer;width:100%}
+    .row small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+    .done{opacity:.72;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(255,255,255,.25)}
+    .diagramWrap{border:1px solid var(--line);background:rgba(0,0,0,.16);border-radius:14px;padding:10px;overflow:auto}
+    #flowSvg{display:block;width:100%;height:700px;min-width:980px;transform-origin:0 0}
+    .error{margin-top:10px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.03);border-radius:14px;padding:10px;color:var(--muted);font-family:var(--mono);font-size:12px;display:none;white-space:pre-wrap}
+    textarea{width:100%;min-height:130px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--text);padding:12px;border-radius:14px;outline:none;font-size:13px;line-height:1.4;resize:vertical}
+    .toc{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .toc a{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);text-decoration:none;font-size:13px;font-weight:700}
+    .toc a:hover{background:rgba(255,255,255,.08)}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}#flowSvg{min-width:860px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Alcachofas con salsa de jamón</h1>
+      <div class="sub">Checklist + diagrama interactivo (SVG) con casillas y tiempos. (Versión robusta para canvas)</div>
+      <div class="bar">
+        <div class="muted" id="status">Cargando JS…</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="btnReset">↺ Reset</button>
+          <button class="btn" id="btnZoomOut">－ Zoom</button>
+          <button class="btn" id="btnZoomIn">＋ Zoom</button>
+          <button class="btn" id="btnZoomReset">↺ 100%</button>
+        </div>
+      </div>
+
+      <nav class="toc" aria-label="Índice">
+        <a href="#ingredientes">Ingredientes</a>
+        <a href="#diagrama">Diagrama</a>
+        <a href="#notas">Notas</a>
+      </nav>
+    </header>
+
+    <div class="grid">
+      <aside class="card" id="ingredientes">
+        <h2>Ingredientes</h2>
+        <input id="filter" type="search" placeholder="Filtrar (ej: limón, harina, jamón…)" autocomplete="off" />
+        <div class="muted" style="margin:10px 2px 8px">Progreso ingredientes: <span id="countIng">—</span> · Progreso diagrama: <span id="countFlow">—</span></div>
+        <ul id="ingredientsList">
+          <li class="row" data-text="alcachofas 2 kg"><input type="checkbox" id="ing-1"><label for="ing-1"><b>Alcachofas</b><small>2 kg</small></label></li>
+          <li class="row" data-text="patatas 1 kg tornear"><input type="checkbox" id="ing-2"><label for="ing-2"><b>Patatas (para tornear)</b><small>1 kg</small></label></li>
+          <li class="row" data-text="jamón 50 g tiras"><input type="checkbox" id="ing-3"><label for="ing-3"><b>Jamón en tiras</b><small>50 g</small></label></li>
+          <li class="row" data-text="cebolla 1/2"><input type="checkbox" id="ing-4"><label for="ing-4"><b>Cebolla</b><small>1/2</small></label></li>
+          <li class="row" data-text="ajo 4 dientes"><input type="checkbox" id="ing-5"><label for="ing-5"><b>Ajo</b><small>4 dientes</small></label></li>
+          <li class="row" data-text="perejil ramillete"><input type="checkbox" id="ing-6"><label for="ing-6"><b>Perejil</b><small>1 ramillete</small></label></li>
+          <li class="row" data-text="limón 1/2"><input type="checkbox" id="ing-7"><label for="ing-7"><b>Limón</b><small>1/2</small></label></li>
+          <li class="row" data-text="harina 4 cucharadas"><input type="checkbox" id="ing-8"><label for="ing-8"><b>Harina</b><small>4 cucharadas</small></label></li>
+          <li class="row" data-text="lechuga 1 hoja grande"><input type="checkbox" id="ing-9"><label for="ing-9"><b>Lechuga (hoja grande)</b><small>1</small></label></li>
+          <li class="row" data-text="vino blanco 100 cc"><input type="checkbox" id="ing-10"><label for="ing-10"><b>Vino blanco</b><small>100 cc</small></label></li>
+          <li class="row" data-text="aceite cantidad necesaria"><input type="checkbox" id="ing-11"><label for="ing-11"><b>Aceite</b><small>c/n</small></label></li>
+          <li class="row" data-text="sal cantidad necesaria"><input type="checkbox" id="ing-12"><label for="ing-12"><b>Sal</b><small>c/n</small></label></li>
+          <li class="row" data-text="agua 3 l fondo blanco"><input type="checkbox" id="ing-13"><label for="ing-13"><b>Agua (fondo blanco)</b><small>3 l</small></label></li>
+        </ul>
+      </aside>
+
+      <main class="card" id="diagrama">
+        <h2>Diagrama</h2>
+        <div class="muted">Haz click en una caja para marcarla como hecha. El filtro también resalta el diagrama.</div>
+        <div class="diagramWrap" style="margin-top:10px">
+          <svg id="flowSvg" role="img" aria-label="Flujo de preparación">
+            <text x="20" y="40" fill="#b8b8c0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Cargando diagrama…</text>
+          </svg>
+        </div>
+        <div class="error" id="diagError"></div>
+      </main>
+    </div>
+
+    <section class="card" id="notas">
+      <h2>Notas</h2>
+      <div class="muted">Escribe aquí tus notas/variantes. Se guardan automáticamente en este navegador.</div>
+      <div style="margin-top:10px"><textarea id="notes" placeholder="Ej: más limón, menos harina, añadir pimienta…"></textarea></div>
+      <div class="muted" style="margin-top:8px">Tip: apunta ajustes, tiempos reales, o qué salió mejor/peor.</div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+    const KEY = 'receta-alcachofas-v6';
+    const NOTES_KEY = KEY + '-notes';
+
+    const STORAGE = (() => {
+      try { const k='__t__'; localStorage.setItem(k,'1'); localStorage.removeItem(k); return localStorage; }
+      catch { return null; }
+    })();
+
+    let diagramChecked = {};
+    let diagramQuery = '';
+    let zoom = 1;
+
+    function showDiagError(err){
+      const box = $('#diagError');
+      if(!box) return;
+      box.style.display = 'block';
+      box.textContent = String(err);
+    }
+
+    // NO usamos strings con saltos “escapados”. Para evitar que canvas los corrompa,
+    // almacenamos el texto como arrays de líneas.
+    const FLOW = {
+      columns:[
+        {id:'A',title:'ALCACHOFAS',kpi:'prep'},
+        {id:'B',title:'FONDO BLANCO',kpi:'~40 min'},
+        {id:'C',title:'SALSA',kpi:'reducción'},
+        {id:'D',title:'PATATAS',kpi:'~30 min'}
+      ],
+      nodes:[
+        {id:'A1',group:'A',lines:['Limpiar cabezas y','quitar partes duras']},
+        {id:'A2',group:'A',lines:['Frotar con limón']},
+        {id:'A3',group:'A',lines:['Bol con agua','+ limón']},
+        {id:'A4',group:'A',lines:['Esperar a','limpiar todas']},
+
+        {id:'B1',group:'B',lines:['3 l agua en','cazuela']},
+        {id:'B2',group:'B',lines:['40 cc aceite','+ sal']},
+        {id:'B3',group:'B',lines:['2 cda harina','(batir fuerte)']},
+        {id:'B4',group:'B',lines:['Echar alcachofas']},
+        {id:'B5',group:'B',lines:['Hervir fuerte']},
+        {id:'B6',group:'B',lines:['1 hoja lechuga','encima']},
+        {id:'B7',group:'B',lines:['Cocer a','borbotones'],time:'~40 min'},
+        {id:'B8',group:'B',lines:['Enfriar y sacar','alcachofas']},
+        {id:'B9',group:'B',lines:['Reservar caldo','(alcachofas)']},
+        {id:'B10',group:'B',lines:['Cortar por mitad','+ limpiar (pelusa)']},
+        {id:'B11',group:'B',lines:['Medias cabezas','listas']},
+
+        {id:'C1',group:'C',lines:['Aceite en sartén']},
+        {id:'C2',group:'C',lines:['Calentar']},
+        {id:'C3',group:'C',lines:['Ajo picado:','rehogar']},
+        {id:'C4',group:'C',lines:['Añadir jamón:','saltear']},
+        {id:'C5',group:'C',lines:['Perejil:','saltear']},
+        {id:'C6',group:'C',lines:['2 cda harina','(mezclar)']},
+        {id:'C7',group:'C',lines:['Vino blanco:','reducir']},
+        {id:'C8',group:'C',lines:['Añadir caldo','y hervir']},
+        {id:'C9',group:'C',lines:['Hervir hasta','salsa espesa']},
+
+        {id:'D1',group:'D',lines:['Patatas en cazuela']},
+        {id:'D2',group:'D',lines:['Agua fría:','cubrir']},
+        {id:'D3',group:'D',lines:['Sal + 20 cc','aceite']},
+        {id:'D4',group:'D',lines:['Zumo 1/2 limón','+ 1/2 cebolla']},
+        {id:'D5',group:'D',lines:['Hervir']},
+        {id:'D6',group:'D',lines:['Cocer','tapada'],time:'~30 min'},
+        {id:'D7',group:'D',lines:['Patatas','cocidas']},
+
+        {id:'P1',group:'P',lines:['Alcachofas a','la fuente']},
+        {id:'P2',group:'P',lines:['Patatas','entre medias']},
+        {id:'P3',group:'P',lines:['Salsear con','salsa de jamón']}
+      ],
+      edges:[
+        ['A1','A2'],['A2','A3'],['A3','A4'],
+        ['B1','B2'],['B2','B3'],['B3','B4'],['B4','B5'],['B5','B6'],['B6','B7'],['B7','B8'],['B8','B9'],['B8','B10'],['B10','B11'],
+        ['C1','C2'],['C2','C3'],['C3','C4'],['C4','C5'],['C5','C6'],['C6','C7'],['C7','C8'],['C8','C9'],
+        ['D1','D2'],['D2','D3'],['D3','D4'],['D4','D5'],['D5','D6'],['D6','D7'],
+        ['A4','B4'],['B9','C8'],
+        ['P1','P2'],['P2','P3'],
+        ['B11','P1'],['D7','P2'],['C9','P3']
+      ]
+    };
+
+    const SVGNS='http://www.w3.org/2000/svg';
+    const svgEl=(tag,attrs={},children=[])=>{const el=document.createElementNS(SVGNS,tag);for(const[k,v]of Object.entries(attrs)) if(v!=null) el.setAttribute(k,String(v));for(const c of children) el.appendChild(c);return el};
+
+    function labelText(node){
+      const parts = Array.isArray(node.lines) ? node.lines : [String(node.lines||'')];
+      return parts.join(' ');
+    }
+
+    function applyZoom(){
+      const svg=$('#flowSvg');
+      if(svg) svg.style.transform='scale('+zoom+')';
+    }
+
+    function renderFlow(svg,data){
+      svg.innerHTML='';
+      const styles=getComputedStyle(document.documentElement);
+      const stroke=styles.getPropertyValue('--line').trim()||'#262631';
+      const textCol=styles.getPropertyValue('--text').trim()||'#f4f4f6';
+      const muted=styles.getPropertyValue('--muted').trim()||'#b8b8c0';
+      const mono=styles.getPropertyValue('--mono').trim()||'monospace';
+
+      const nodeW=220, baseH=56, padY=14, lineH=14, colGap=56, rowGap=18, mx=24, my=20;
+      const cols=data.columns.map(c=>c.id);
+      const colIndex={}; for(let i=0;i<cols.length;i++) colIndex[cols[i]]=i;
+      const baseNodes=data.nodes.filter(n=>colIndex[n.group]!==undefined);
+      const pNodes=data.nodes.filter(n=>n.group==='P');
+
+      const layout=new Map();
+      const groupBounds=new Map();
+      const pushBounds=(g,x,y,w,h)=>{const b=groupBounds.get(g)||{minX:1e9,minY:1e9,maxX:-1e9,maxY:-1e9};b.minX=Math.min(b.minX,x);b.minY=Math.min(b.minY,y);b.maxX=Math.max(b.maxX,x+w);b.maxY=Math.max(b.maxY,y+h);groupBounds.set(g,b)};
+      const colX=g=>mx+colIndex[g]*(nodeW+colGap);
+      const yCur={}; for(const g of cols) yCur[g]=my+26;
+
+      for(const n of baseNodes){
+        const lines=(Array.isArray(n.lines)?n.lines:[String(n.lines||'')]).slice(0,3);
+        const h=Math.max(baseH,padY*2+lines.length*lineH);
+        const x=colX(n.group), y=yCur[n.group];
+        yCur[n.group]=yCur[n.group]+h+rowGap;
+        layout.set(n.id,{x,y,w:nodeW,h,lines,time:n.time||'',node:n});
+        pushBounds(n.group,x,y,nodeW,h);
+      }
+
+      let maxY=0; for(const v of layout.values()) maxY=Math.max(maxY, v.y+v.h);
+      const pX=colX('C');
+      let pY=maxY+70;
+      for(const n of pNodes){
+        const lines=(Array.isArray(n.lines)?n.lines:[String(n.lines||'')]).slice(0,3);
+        const h=Math.max(baseH,padY*2+lines.length*lineH);
+        layout.set(n.id,{x:pX,y:pY,w:nodeW,h,lines,time:n.time||'',node:n});
+        pushBounds('P',pX,pY,nodeW,h);
+        pY=pY+h+rowGap;
+      }
+
+      let W=0,H=0; for(const v of layout.values()){W=Math.max(W,v.x+v.w);H=Math.max(H,v.y+v.h)}
+      W=W+mx; H=H+my;
+      svg.setAttribute('viewBox','0 0 '+W+' '+H);
+      svg.setAttribute('preserveAspectRatio','xMinYMin meet');
+      svg.setAttribute('width',String(W));
+      svg.setAttribute('height',String(H));
+
+      svg.appendChild(svgEl('defs',{},[
+        svgEl('marker',{id:'arrow',markerWidth:10,markerHeight:10,refX:9,refY:3,orient:'auto',markerUnits:'strokeWidth'},[
+          svgEl('path',{d:'M0,0 L10,3 L0,6 Z',fill:textCol})
+        ])
+      ]));
+
+      const gLayer=svgEl('g',{});
+      for(const [g,b] of groupBounds.entries()){
+        const pad=14;
+        gLayer.appendChild(svgEl('rect',{x:b.minX-pad,y:b.minY-30,width:(b.maxX-b.minX)+pad*2,height:(b.maxY-b.minY)+pad+30,rx:16,fill:'transparent',stroke:stroke,'stroke-dasharray':'6 6'}));
+        const col=data.columns.find(c=>c.id===g);
+        const title=(g==='P')?'PLATEADO':(col?col.title:g);
+        const kpi=(g==='P')?'final':(col && col.kpi?col.kpi:'');
+        const txt=title+(kpi?(' · '+kpi):'');
+        gLayer.appendChild(svgEl('text',{x:b.minX-pad+10,y:b.minY-10,fill:muted,'font-family':mono,'font-size':11},[document.createTextNode(txt)]));
+      }
+      svg.appendChild(gLayer);
+
+      const q=(diagramQuery||'').trim().toLowerCase();
+
+      const eLayer=svgEl('g',{'stroke-width':1.8,fill:'none',stroke:'rgba(255,255,255,.20)'});
+      const cL=n=>({x:n.x,y:n.y+n.h/2}), cR=n=>({x:n.x+n.w,y:n.y+n.h/2}), tC=n=>({x:n.x+n.w/2,y:n.y}), bC=n=>({x:n.x+n.w/2,y:n.y+n.h});
+
+      for(const edge of data.edges){
+        const from=edge[0], to=edge[1];
+        const a=layout.get(from), b=layout.get(to); if(!a||!b) continue;
+        let p1,p2,c1,c2;
+        if(b.x>a.x+6){p1=cR(a);p2=cL(b);const dx=Math.max(40,(p2.x-p1.x)*0.35);c1={x:p1.x+dx,y:p1.y};c2={x:p2.x-dx,y:p2.y};}
+        else if(a.x>b.x+6){p1=cL(a);p2=cR(b);const dx=Math.max(40,(p1.x-p2.x)*0.35);c1={x:p1.x-dx,y:p1.y};c2={x:p2.x+dx,y:p2.y};}
+        else {p1=bC(a);p2=tC(b);const dy=Math.max(30,(p2.y-p1.y)*0.45);c1={x:p1.x,y:p1.y+dy};c2={x:p2.x,y:p2.y-dy};}
+        const d='M '+p1.x+' '+p1.y+' C '+c1.x+' '+c1.y+', '+c2.x+' '+c2.y+', '+p2.x+' '+p2.y;
+
+        const aMatch=!q||labelText(a.node).toLowerCase().includes(q);
+        const bMatch=!q||labelText(b.node).toLowerCase().includes(q);
+        const op=(q && !(aMatch && bMatch))?0.18:1;
+        eLayer.appendChild(svgEl('path',{d:d,markerEnd:'url(#arrow)',opacity:op}));
+      }
+      svg.appendChild(eLayer);
+
+      const nLayer=svgEl('g',{});
+      for(const [id,n] of layout.entries()){
+        const done=!!diagramChecked[id];
+        const txt=(labelText(n.node)+' '+String(n.time||'')+' '+id).toLowerCase();
+        const match=!q || txt.includes(q);
+        const gg=svgEl('g',{'data-node':id,opacity:match?1:0.22}); gg.style.cursor='pointer';
+
+        gg.appendChild(svgEl('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:16,fill:'rgba(255,255,255,.035)',stroke:stroke}));
+
+        const cbX=n.x+10, cbY=n.y+10, cbS=14;
+        gg.appendChild(svgEl('rect',{x:cbX,y:cbY,width:cbS,height:cbS,rx:4,fill:done?textCol:'transparent',stroke:'rgba(255,255,255,.20)'}));
+        if(done){
+          gg.appendChild(svgEl('path',{d:'M '+(cbX+3)+' '+(cbY+7)+' L '+(cbX+6)+' '+(cbY+10)+' L '+(cbX+11)+' '+(cbY+4),stroke:'#0b0b0d','stroke-width':2.2,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}));
+        }
+
+        const tx=n.x+12, ty=n.y+24;
+        const t=svgEl('text',{x:tx,y:ty,fill:done?muted:textCol,'font-size':12.5,'font-family':'system-ui, -apple-system, Segoe UI, Roboto, Arial'});
+        for(let i=0;i<n.lines.length;i++){
+          const dy = (i===0)?0:15;
+          t.appendChild(svgEl('tspan',{x:tx,dy:dy},[document.createTextNode(String(n.lines[i]))]));
+        }
+        gg.appendChild(t);
+
+        if(n.time){
+          const s=String(n.time);
+          const tw=Math.min(110,22+s.length*7);
+          const bx=n.x+n.w-tw-10, by=n.y+n.h-24;
+          gg.appendChild(svgEl('rect',{x:bx,y:by,width:tw,height:18,rx:999,fill:'rgba(0,0,0,.18)',stroke:stroke}));
+          gg.appendChild(svgEl('text',{x:bx+10,y:by+13,fill:muted,'font-family':mono,'font-size':10.5},[document.createTextNode(s)]));
+        }
+
+        gg.appendChild(svgEl('text',{x:n.x+n.w-10,y:n.y+18,fill:muted,'font-family':mono,'font-size':11,'text-anchor':'end'},[document.createTextNode(id)]));
+
+        gg.addEventListener('click', (ev) => {
+          ev.preventDefault(); ev.stopPropagation();
+          diagramChecked[id] = !diagramChecked[id];
+          saveState(); updateCounts(); safeRender();
+        });
+
+        nLayer.appendChild(gg);
+      }
+      svg.appendChild(nLayer);
+    }
+
+    function runDiagramTests(flow){
+      const errors=[];
+      const assert=(cond,msg)=>{ if(!cond) errors.push(msg); };
+
+      const ids=flow.nodes.map(n=>n.id);
+      assert(new Set(ids).size===ids.length,'IDs de nodos duplicados.');
+
+      const colIds=flow.columns.map(c=>c.id);
+      assert(new Set(colIds).size===colIds.length,'IDs de columnas duplicados.');
+
+      const colSet=new Set(colIds);
+      for(const n of flow.nodes){
+        assert(n.group==='P' || colSet.has(n.group), 'Grupo inválido en nodo '+n.id);
+        assert(Array.isArray(n.lines) && n.lines.length>=1, 'Nodo sin lines[]: '+n.id);
+        for(const part of (n.lines||[])) assert(typeof part==='string', 'Line no string en '+n.id);
+      }
+
+      const idSet=new Set(ids);
+      for(const e of flow.edges){
+        assert(idSet.has(e[0]), 'Arista referencia nodo inexistente: '+e[0]);
+        assert(idSet.has(e[1]), 'Arista referencia nodo inexistente: '+e[1]);
+      }
+
+      // Tests nuevos: asegurar que no haya saltos de línea dentro de cada line (robustez canvas)
+      for(const n of flow.nodes){
+        for(const part of n.lines){
+          assert(part.indexOf(String.fromCharCode(10))===-1, 'Line contiene salto de línea en '+n.id);
+          assert(part.indexOf(String.fromCharCode(13))===-1, 'Line contiene CR en '+n.id);
+        }
+      }
+
+      // Test básico de labelText
+      assert(labelText(flow.nodes[0]).length>0,'labelText devuelve vacío.');
+
+      return errors;
+    }
+
+    function saveState(){
+      const checked={};
+      $$('#ingredientsList input[type="checkbox"]').forEach(cb=>checked[cb.id]=cb.checked);
+      if(!STORAGE) return;
+      try{ STORAGE.setItem(KEY, JSON.stringify({checked:checked, diagramChecked:diagramChecked})); }catch(e){}
+    }
+
+    function loadState(){
+      if(!STORAGE) return;
+      try{
+        const raw=STORAGE.getItem(KEY);
+        if(!raw) return;
+        const data=JSON.parse(raw);
+        if(data && data.checked){
+          $$('#ingredientsList input[type="checkbox"]').forEach(cb=>{
+            if(typeof data.checked[cb.id]==='boolean') cb.checked=data.checked[cb.id];
+          });
+        }
+        if(data && data.diagramChecked && typeof data.diagramChecked==='object') diagramChecked={...data.diagramChecked};
+      }catch(e){}
+    }
+
+    function applyDoneStyles(){
+      $$('#ingredientsList input[type="checkbox"]').forEach(cb=>{
+        const label=cb.closest('.row')?.querySelector('label');
+        if(label) label.classList.toggle('done', cb.checked);
+      });
+    }
+
+    function updateCounts(){
+      const ing=$$('#ingredientsList input[type="checkbox"]').length;
+      const ingDone=$$('#ingredientsList input[type="checkbox"]:checked').length;
+      $('#countIng').textContent = String(ingDone)+'/'+String(ing);
+
+      const total=FLOW.nodes.length;
+      let done=0; for(const n of FLOW.nodes) if(diagramChecked[n.id]) done++;
+      $('#countFlow').textContent = String(done)+'/'+String(total);
+    }
+
+    function safeRender(){
+      try{ renderFlow($('#flowSvg'), FLOW); applyZoom(); }
+      catch(e){ showDiagError(e && (e.stack||e.message) ? (e.stack||e.message) : String(e)); }
+    }
+
+    function filterAll(q){
+      const query=(q||'').trim().toLowerCase();
+      diagramQuery=query;
+      $$('#ingredientsList .row').forEach(row=>{
+        const txt=(row.getAttribute('data-text')||row.textContent||'').toLowerCase();
+        row.style.display = (!query || txt.includes(query)) ? 'flex' : 'none';
+      });
+      safeRender();
+    }
+
+    function resetAll(){
+      $$('#ingredientsList input[type="checkbox"]').forEach(cb=>cb.checked=false);
+      diagramChecked={};
+      saveState(); applyDoneStyles(); updateCounts(); safeRender();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      $('#status').textContent = 'JS OK · Guardado local: ' + (STORAGE ? '✓' : 'desactivado');
+
+      loadState();
+      applyDoneStyles();
+      updateCounts();
+
+      $$('#ingredientsList input[type="checkbox"]').forEach(cb=>{
+        cb.addEventListener('change',()=>{saveState();applyDoneStyles();updateCounts();});
+      });
+
+      $('#btnReset').addEventListener('click', resetAll);
+      $('#btnZoomIn').addEventListener('click',()=>{zoom=Math.min(2.2,zoom+0.1);applyZoom();});
+      $('#btnZoomOut').addEventListener('click',()=>{zoom=Math.max(0.6,zoom-0.1);applyZoom();});
+      $('#btnZoomReset').addEventListener('click',()=>{zoom=1;applyZoom();});
+      $('#filter').addEventListener('input',(e)=>filterAll(e.target.value));
+
+      const errs=runDiagramTests(FLOW);
+      if(errs.length) showDiagError('Tests: '+errs.join(' | '));
+
+      safeRender();
+    });
+
+    // Importante: si hubiera error de parseo, nada de esto corre.
+    // Por eso dejamos un texto "Cargando diagrama…" dentro del SVG en el HTML.
+  
+
+    // --- Notas (guardado local) ---
+    window.addEventListener('DOMContentLoaded', () => {
+      const notesEl = $('#notes');
+      if(notesEl && STORAGE){
+        try{ notesEl.value = STORAGE.getItem(NOTES_KEY) || ''; }catch(e){}
+        notesEl.addEventListener('input', () => {
+          try{ STORAGE.setItem(NOTES_KEY, notesEl.value); }catch(e){}
+        });
+      }
+    });
+  </script>
+</body>
+</html>
